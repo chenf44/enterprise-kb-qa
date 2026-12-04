@@ -192,7 +192,7 @@ class Retriever:
 
         kw_scores, vec_scores = dict(kw), dict(vec)
         info["keyword_candidates"], info["vector_candidates"] = len(kw), len(vec)
-        fusion = fusion or rcfg.get("fusion", "rrf")
+        fusion = fusion or rcfg.get("fusion", "score")
         if not kw or not vec:
             fusion = "single"      # 只有一路有结果，直接用那一路的顺序
         info["fusion"] = fusion

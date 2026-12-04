@@ -90,7 +90,7 @@ def run(cfg: dict, eval_path: Path, mode: str | None, with_answers: bool, k: int
     unans = [r for r in rows if r["type"] == "unanswerable"]
     used_mode = rows[0]["mode"] if rows else (mode or cfg["retrieval"]["mode"])
     if used_mode == "hybrid":
-        used_mode = f"hybrid-{cfg['retrieval'].get('fusion', 'rrf')}"
+        used_mode = f"hybrid-{cfg['retrieval'].get('fusion', 'score')}"
 
     summary = {
         "mode": used_mode, "k": k, "total": len(rows),

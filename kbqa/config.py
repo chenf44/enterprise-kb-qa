@@ -28,7 +28,7 @@ DEFAULTS: dict = {
         "mode": "hybrid",
         "candidates": 20,
         "top_k": 5,
-        "fusion": "rrf",
+        "fusion": "score",
         "vector_weight": 0.5,
         "rrf_k": 60,
         "min_vector_score": 0.3,

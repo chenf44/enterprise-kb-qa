@@ -25,7 +25,7 @@ retrieval:
   mode: hybrid               # hybrid（向量+关键词） | vector | keyword
   candidates: 20             # 每路召回的候选数
   top_k: 5                   # 最终送给大模型的片段数
-  fusion: rrf                # 两路结果怎么合并：rrf（按名次） | score（按分数加权）。用评测对比后再定
+  fusion: score              # 两路结果怎么合并：score（按分数加权） | rrf（按名次）。评测对比见项目日志 S11
   vector_weight: 0.5         # fusion 为 score 时向量一路的权重，关键词一路为 1 减去它
   rrf_k: 60                  # fusion 为 rrf 时的参数，一般不用改
   min_vector_score: 0.3      # 最高向量相似度低于此值时直接拒答，不调用大模型。设为 0 可关闭
