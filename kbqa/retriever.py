@@ -1,4 +1,4 @@
-"""检索：权限过滤 -> 关键词(BM25) + 向量 两路召回 -> RRF 融合 -> 可选重排 -> 取前 K 条。
+"""检索：权限过滤 -> 关键词(BM25) + 向量 两路召回 -> 融合（RRF 或分数融合）-> 可选重排 -> 取前 K 条。
 
 权限过滤放在最前面：没有权限的片段根本不参与打分，也就不可能进入大模型的上下文。
 """
@@ -93,6 +93,16 @@ class Index:
                 scores[i] += idf * tf * (k1 + 1) / denom
         return [(i, float(sc)) for i, sc in sorted(scores.items(), key=lambda kv: -kv[1])[:n]]
 
+    def keyword_upper_bound(self, query: str, k1: float = 1.5) -> float:
+        """这个问题在 BM25 下理论上能拿到的最高分，用来把关键词分数换算成 0~1。
+
+        问题里的词如果在知识库里一次都没出现过，按最稀有的词计入上限：它多半正是问题的核心
+        （例如问“电脑丢了”，文档里写的是“丢失”），核心词没命中，这次关键词匹配就该打折。
+        """
+        terms = set(tokenize(query))
+        oov_idf = math.log(1 + (len(self.rows) + 0.5) / 0.5)
+        return sum(self.idf.get(t, oov_idf) for t in terms) * (k1 + 1)
+
     def vector_search(self, qvec: np.ndarray, mask: np.ndarray, n: int) -> list[tuple[int, float]]:
         if self.emb is None or not mask.any():
             return []
@@ -100,6 +110,30 @@ class Index:
         sims = np.where(mask, sims, -np.inf)
         order = np.argsort(-sims)[:n]
         return [(int(i), float(sims[i])) for i in order if np.isfinite(sims[i])]
+
+
+def fuse(kw: list[tuple[int, float]], vec: list[tuple[int, float]], fusion: str, *,
+         rrf_k: int = 60, vector_weight: float = 0.5, kw_max: float = 1.0) -> dict[int, float]:
+    """把关键词和向量两路结果合并成一个分数。kw / vec 都是按分数从高到低排好的 (片段序号, 分数)。"""
+    fused: dict[int, float] = defaultdict(float)
+    if fusion == "score":
+        # 分数融合：两路分数各自换算到 0~1 后加权相加。
+        # 向量分数按候选里的最高、最低做归一化；关键词分数除以该问题的理论满分，
+        # 所以只碰上“公司”“处理”这类常见词的弱匹配，换算后分数很低，压不过语义上最接近的片段。
+        if vec:
+            v_hi, v_lo = vec[0][1], vec[-1][1]
+            span = (v_hi - v_lo) or 1.0
+            for i, sc in vec:
+                fused[i] += vector_weight * ((sc - v_lo) / span if len(vec) > 1 else 1.0)
+        for i, sc in kw:
+            fused[i] += (1 - vector_weight) * min(1.0, sc / (kw_max or 1.0))
+    else:
+        # RRF 融合：只看名次不看分数。
+        # 已知问题：同时出现在两路里的片段，哪怕两边名次都靠后，也会排到“只在一路里排第一”的片段前面。
+        for ranked in (kw, vec):
+            for rank, (i, _) in enumerate(ranked, start=1):
+                fused[i] += 1.0 / (rrf_k + rank)
+    return fused
 
 
 class Retriever:
@@ -125,7 +159,7 @@ class Retriever:
         return self.index
 
     def retrieve(self, query: str, groups: list[str], mode: str | None = None,
-                 top_k: int | None = None) -> tuple[list[Hit], dict]:
+                 top_k: int | None = None, fusion: str | None = None) -> tuple[list[Hit], dict]:
         idx = self.current_index()
         rcfg = self.cfg["retrieval"]
         mode = mode or rcfg["mode"]
@@ -156,13 +190,15 @@ class Retriever:
             vec = idx.vector_search(qvec, mask, n_cand)
             info["max_vector_score"] = vec[0][1] if vec else 0.0
 
-        # RRF 融合：只看名次不看分数，两路分数量纲不同也能公平合并
-        k = rcfg["rrf_k"]
-        fused: dict[int, float] = defaultdict(float)
-        for ranked in (kw, vec):
-            for rank, (i, _) in enumerate(ranked, start=1):
-                fused[i] += 1.0 / (k + rank)
         kw_scores, vec_scores = dict(kw), dict(vec)
+        info["keyword_candidates"], info["vector_candidates"] = len(kw), len(vec)
+        fusion = fusion or rcfg.get("fusion", "rrf")
+        if not kw or not vec:
+            fusion = "single"      # 只有一路有结果，直接用那一路的顺序
+        info["fusion"] = fusion
+        fused = fuse(kw, vec, fusion, rrf_k=rcfg["rrf_k"],
+                     vector_weight=float(rcfg.get("vector_weight", 0.5)),
+                     kw_max=idx.keyword_upper_bound(query))
         order = sorted(fused, key=lambda i: -fused[i])
 
         hits = [

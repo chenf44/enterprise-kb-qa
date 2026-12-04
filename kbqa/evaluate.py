@@ -3,6 +3,7 @@
 用法：
     python -m kbqa.evaluate                      只评检索（快，不调用大模型）
     python -m kbqa.evaluate --mode keyword       指定检索方式：hybrid / vector / keyword
+    python -m kbqa.evaluate --fusion score       指定混合检索的融合方式：rrf / score
     python -m kbqa.evaluate --with-answers       连同生成一起评（慢，会调用大模型）
 
 评测集格式（eval/eval_set.jsonl，一行一题）：
@@ -40,7 +41,10 @@ def pct(a: int, b: int) -> str:
     return f"{a}/{b}（{a / b:.0%}）" if b else "0/0"
 
 
-def run(cfg: dict, eval_path: Path, mode: str | None, with_answers: bool, k: int | None) -> dict:
+def run(cfg: dict, eval_path: Path, mode: str | None, with_answers: bool, k: int | None,
+        fusion: str | None = None) -> dict:
+    if fusion:
+        cfg["retrieval"]["fusion"] = fusion     # 写进配置，这样连同生成一起评时也生效
     pipe = QAPipeline(cfg)
     items = load_eval_set(eval_path)
     k = k or cfg["retrieval"]["top_k"]
@@ -57,6 +61,7 @@ def run(cfg: dict, eval_path: Path, mode: str | None, with_answers: bool, k: int
         docs = [h.doc_id for h in hits]
         row["retrieved"] = docs
         row["mode"] = info["mode"]
+        row["fusion"] = info.get("fusion")
         row["max_vector_score"] = info.get("max_vector_score")
         row["gate_refused"] = pipe.should_refuse(hits, info)
 
@@ -84,6 +89,8 @@ def run(cfg: dict, eval_path: Path, mode: str | None, with_answers: bool, k: int
     perm = [r for r in rows if r["type"] == "permission"]
     unans = [r for r in rows if r["type"] == "unanswerable"]
     used_mode = rows[0]["mode"] if rows else (mode or cfg["retrieval"]["mode"])
+    if used_mode == "hybrid":
+        used_mode = f"hybrid-{cfg['retrieval'].get('fusion', 'rrf')}"
 
     summary = {
         "mode": used_mode, "k": k, "total": len(rows),
@@ -153,11 +160,12 @@ def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="跑评测集")
     parser.add_argument("--eval-set", default=str(ROOT / "eval" / "eval_set.jsonl"))
     parser.add_argument("--mode", choices=["hybrid", "vector", "keyword"], help="检索方式，默认用配置文件里的")
+    parser.add_argument("--fusion", choices=["rrf", "score"], help="混合检索的融合方式，默认用配置文件里的")
     parser.add_argument("--with-answers", action="store_true", help="同时评测大模型的回答")
     parser.add_argument("-k", type=int, help="取前几条，默认用配置文件里的 top_k")
     parser.add_argument("--config")
     args = parser.parse_args(argv)
-    run(load_config(args.config), Path(args.eval_set), args.mode, args.with_answers, args.k)
+    run(load_config(args.config), Path(args.eval_set), args.mode, args.with_answers, args.k, args.fusion)
 
 
 if __name__ == "__main__":

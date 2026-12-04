@@ -108,6 +108,23 @@ def main() -> None:
     check("相似度低于阈值时拒答且不给来源", res3["refused"] and res3["answer"] == REFUSAL and not res3["sources"])
     strict.store.close()
 
+    print("融合方式")
+    from kbqa.retriever import fuse
+    # 复现真实模型下遇到的问题（见项目日志 Q4）：目标片段向量排第 1，但关键词一路没有它
+    target = 0
+    vec = [(target, 0.696)] + [(i, 0.63 - 0.01 * i) for i in range(1, 20)]
+    kw = [(i, 4.0 - 0.1 * i) for i in range(1, 21)]
+    rrf = fuse(kw, vec, "rrf")
+    rank_rrf = sorted(rrf, key=lambda i: -rrf[i]).index(target) + 1
+    sc = fuse(kw, vec, "score", kw_max=25.0)
+    rank_sc = sorted(sc, key=lambda i: -sc[i]).index(target) + 1
+    check("RRF 下该片段被挤出前 5（问题可复现）", rank_rrf > 5, f"名次 {rank_rrf}")
+    check("分数融合下该片段排第 1", rank_sc == 1, f"名次 {rank_sc}")
+    strong = fuse([(7, 20.0), (8, 3.0)], [(8, 0.60), (9, 0.58), (7, 0.57), (10, 0.50)], "score", kw_max=25.0)
+    check("分数融合下，关键词强命中仍然能把片段提上来", max(strong, key=strong.get) == 7, str(dict(strong)))
+    hits, info = pipe.retriever.retrieve("VPN 连接报错 691 怎么办", ["employee"], fusion="score")
+    check("分数融合可用", info["fusion"] == "score" and hits[0].doc_id == "vpn-guide.md", str(info))
+
     print("重排")
     for mode in ("llm", "api"):
         c = json.loads(json.dumps(cfg))

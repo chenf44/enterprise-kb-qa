@@ -115,6 +115,19 @@ python -m kbqa.evaluate --mode keyword    # 对比不同检索方式：hybrid / 
 python -m kbqa.evaluate --with-answers    # 连同大模型的回答一起评，较慢
 ```
 
+混合检索有两种融合方式，可以用评测对比：
+
+```bash
+python -m kbqa.evaluate --fusion rrf      # 按名次融合
+python -m kbqa.evaluate --fusion score    # 按分数加权融合
+```
+
+某个问题答得不对时，先用检索诊断定位原因。它不调用大模型，分别列出向量、关键词、混合三种方式排出的片段和分数：
+
+```bash
+python -m kbqa.search "公司电脑丢了要怎么处理？"
+```
+
 每次改动（换模型、调切分长度、开重排）前后各跑一次，用数字判断是变好还是变差。换成自己的文档后，要同步把评测集换成自己业务里的真实问题，50 到 100 题比较合适。
 
 示例数据上只用关键词检索的基线（交付前实测）：答案文档排第 1 的有 23/26 题，排进前 5 的有 25/26 题，权限泄漏 0 题。没召回的那题是“公司电脑丢了要怎么处理？”：文档里写的是“设备丢失”，字面对不上，这正是向量检索要补的地方。
@@ -149,6 +162,7 @@ enterprise-kb-qa/
 │   ├── pipeline.py        问答主流程和提示词
 │   ├── llm.py             模型接口客户端
 │   ├── evaluate.py        评测脚本
+│   ├── search.py          检索诊断（不调用大模型）
 │   ├── server.py          网页和接口服务
 │   └── static/index.html  网页界面
 └── tests/
