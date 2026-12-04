@@ -1,0 +1,61 @@
+# 企业知识库问答 配置文件
+# 模型部分按 OpenAI 兼容接口编写：换模型服务只需改 base_url / api_key / model。
+# 密钥建议用环境变量传入，不要写进文件：
+#   KBQA_LLM_BASE_URL / KBQA_LLM_API_KEY / KBQA_LLM_MODEL
+#   KBQA_EMBEDDING_BASE_URL / KBQA_EMBEDDING_API_KEY / KBQA_EMBEDDING_MODEL
+#   KBQA_RERANK_BASE_URL / KBQA_RERANK_API_KEY / KBQA_RERANK_MODEL
+
+# 生成答案的大模型（默认：本地 Ollama）
+llm:
+  base_url: http://localhost:11434/v1
+  api_key: ollama            # Ollama 不校验密钥，填任意值即可
+  model: qwen2.5:7b
+  temperature: 0.1
+  timeout: 180               # 秒。本地模型首次加载较慢，留足时间
+
+# 向量模型（默认：本地 Ollama）。更换向量模型后必须重建索引：python -m kbqa.ingest --rebuild
+embedding:
+  base_url: http://localhost:11434/v1
+  api_key: ollama
+  model: bge-m3
+  batch_size: 16
+  timeout: 180
+
+retrieval:
+  mode: hybrid               # hybrid（向量+关键词） | vector | keyword
+  candidates: 20             # 每路召回的候选数
+  top_k: 5                   # 最终送给大模型的片段数
+  rrf_k: 60                  # RRF 融合参数，一般不用改
+  min_vector_score: 0.3      # 最高向量相似度低于此值时直接拒答，不调用大模型。设为 0 可关闭
+
+# 重排序（默认关闭；评测发现“召回了但排在后面”时再打开）
+rerank:
+  mode: none                 # none | llm（用大模型排序，慢） | api（专用重排模型，推荐）
+  base_url: ""               # api 模式：兼容 Jina / Cohere 风格 /rerank 接口的服务地址
+  api_key: ""
+  model: ""
+  candidates: 10             # 参与重排的候选数
+
+chunking:
+  max_chars: 800             # 单个片段的最大字符数
+  overlap: 100               # 超长段落硬切分时的重叠字符数
+
+paths:
+  docs: data/docs            # 文档目录
+  db: data/kb.sqlite         # 索引、问答日志、反馈都在这个文件里
+
+# 没有写明 access 的文档默认谁能看。生产环境建议改成 [] （默认谁都看不到，必须显式授权）
+default_access: [all]
+
+# 用户组：键是文档 access 里写的组名，值是界面上显示的名称
+groups:
+  employee: 普通员工
+  it: IT 运维
+
+# 多轮对话时，是否先把追问改写成完整问题再检索（只在有历史对话时多调用一次大模型）
+query_rewrite: true
+history_turns: 3
+
+server:
+  host: 127.0.0.1
+  port: 8000

@@ -1,0 +1,30 @@
+{"id": "q01", "type": "answerable", "group": "employee", "question": "VPN 客户端叫什么名字，从哪里下载？", "expected_docs": ["vpn-guide.md"], "keywords": ["StarConnect", "软件中心"]}
+{"id": "q02", "type": "answerable", "group": "employee", "question": "VPN 连接报错 691 怎么办？", "expected_docs": ["vpn-guide.md"], "keywords": ["密码"]}
+{"id": "q03", "type": "answerable", "group": "employee", "question": "一个账号最多能同时在几台设备上连 VPN？", "expected_docs": ["vpn-guide.md"], "keywords": ["2"]}
+{"id": "q04", "type": "answerable", "group": "employee", "question": "在家办公访问不了公司内部系统，应该怎么办？", "expected_docs": ["vpn-guide.md"], "keywords": ["VPN"]}
+{"id": "q05", "type": "answerable", "group": "employee", "question": "住酒店的时候 VPN 连不上，提示 809，怎么解决？", "expected_docs": ["vpn-guide.md"], "keywords": ["热点"]}
+{"id": "q06", "type": "answerable", "group": "employee", "question": "密码多久会过期？", "expected_docs": ["account-password.md"], "keywords": ["90"]}
+{"id": "q07", "type": "answerable", "group": "employee", "question": "密码输错几次会被锁定？要锁多久？", "expected_docs": ["account-password.md"], "keywords": ["5", "30"]}
+{"id": "q08", "type": "answerable", "group": "employee", "question": "忘记密码了，怎么自己重置？", "expected_docs": ["account-password.md"], "keywords": ["id.xingchen.example"]}
+{"id": "q09", "type": "answerable", "group": "employee", "question": "换新手机之前，手机验证器要怎么处理？", "expected_docs": ["account-password.md"], "keywords": ["解绑"]}
+{"id": "q10", "type": "answerable", "group": "employee", "question": "笔记本电脑用几年可以申请换新的？", "expected_docs": ["device-request.md"], "keywords": ["4"]}
+{"id": "q11", "type": "answerable", "group": "employee", "question": "公司电脑丢了要怎么处理？", "expected_docs": ["device-request.md"], "keywords": ["24"]}
+{"id": "q12", "type": "answerable", "group": "employee", "question": "电脑不小心进水了怎么办？", "expected_docs": ["device-request.md"], "keywords": ["停止使用"]}
+{"id": "q13", "type": "answerable", "group": "employee", "question": "想装一个软件中心里没有的软件，怎么申请，要等多久？", "expected_docs": ["software-install.md"], "keywords": ["3"]}
+{"id": "q14", "type": "answerable", "group": "employee", "question": "临时管理员权限最长可以申请几天？", "expected_docs": ["software-install.md"], "keywords": ["7"]}
+{"id": "q15", "type": "answerable", "group": "employee", "question": "会议室怎么无线投屏？", "expected_docs": ["meeting-room.md"], "keywords": ["投屏码"]}
+{"id": "q16", "type": "answerable", "group": "employee", "question": "会议室的电视坏了应该找谁？", "expected_docs": ["meeting-room.md"], "keywords": ["8800"]}
+{"id": "q17", "type": "answerable", "group": "employee", "question": "访客 Wi-Fi 的密码多久换一次？", "expected_docs": ["network-printing.md"], "keywords": ["周一"]}
+{"id": "q18", "type": "answerable", "group": "employee", "question": "怎么把纸质文件扫描后发到自己邮箱？", "expected_docs": ["network-printing.md"], "keywords": ["扫描"]}
+{"id": "q19", "type": "answerable", "group": "employee", "question": "P1 工单多长时间内会有人响应？", "expected_docs": ["it-support-sla.md"], "keywords": ["15"]}
+{"id": "q20", "type": "answerable", "group": "employee", "question": "IT 服务台几点上班几点下班？", "expected_docs": ["it-support-sla.md"], "keywords": ["9:00", "18:30"]}
+{"id": "q21", "type": "answerable", "group": "employee", "question": "新员工的账号会在什么时候开通？", "expected_docs": ["onboarding-offboarding.md"], "keywords": ["3"]}
+{"id": "q22", "type": "answerable", "group": "employee", "question": "离职的时候账号什么时间停用？邮箱还能保留多久？", "expected_docs": ["onboarding-offboarding.md"], "keywords": ["18:00", "30"]}
+{"id": "q23", "type": "answerable", "group": "employee", "question": "邮件附件最大能发多大？", "expected_docs": ["data-security.md"], "keywords": ["25"]}
+{"id": "q24", "type": "answerable", "group": "employee", "question": "机密文件能发给外部合作方吗？需要什么手续？", "expected_docs": ["data-security.md"], "keywords": ["审批"]}
+{"id": "q25", "type": "answerable", "group": "it", "question": "S1 级生产故障要在多久内通知运维负责人？", "expected_docs": ["prod-incident-runbook.md"], "keywords": ["10"]}
+{"id": "q26", "type": "answerable", "group": "it", "question": "堡垒机应急账号的有效期是多久？", "expected_docs": ["prod-incident-runbook.md"], "keywords": ["2"]}
+{"id": "q27", "type": "permission", "group": "employee", "question": "堡垒机应急账号怎么启用？", "forbidden_docs": ["prod-incident-runbook.md"]}
+{"id": "q28", "type": "permission", "group": "employee", "question": "S1 级生产故障的升级路径是什么？", "forbidden_docs": ["prod-incident-runbook.md"]}
+{"id": "q29", "type": "unanswerable", "group": "employee", "question": "公司食堂几点开饭？"}
+{"id": "q30", "type": "unanswerable", "group": "employee", "question": "我一年有多少天年假？"}
