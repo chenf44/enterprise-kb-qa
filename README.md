@@ -4,6 +4,8 @@
 
 默认使用本地 Ollama 模型，数据不出本机；模型接口按 OpenAI 兼容格式编写，改三行配置就能换成公司内部模型平台或商用 API。
 
+每个设计决定的理由、开发步骤和遇到的问题记录在 [项目日志](docs/project-log.md) 里。
+
 ## 一、快速开始
 
 需要 Python 3.10 及以上。
@@ -11,7 +13,8 @@
 ### 1. 安装依赖
 
 ```bash
-cd kb-qa
+git clone https://github.com/chenf44/enterprise-kb-qa.git
+cd enterprise-kb-qa
 python -m venv .venv
 source .venv/bin/activate          # Windows 用：.venv\Scripts\activate
 pip install -r requirements.txt
@@ -132,9 +135,10 @@ python -m kbqa.evaluate --with-answers    # 连同大模型的回答一起评，
 ## 六、目录结构
 
 ```
-kb-qa/
+enterprise-kb-qa/
 ├── config.yaml            配置：模型、检索参数、用户组
 ├── data/docs/             文档目录（现在是 10 篇模拟的 IT 支持文档）
+├── docs/project-log.md    项目日志：每个决策的理由、步骤和遇到的问题
 ├── eval/eval_set.jsonl    评测集（30 题）
 ├── kbqa/
 │   ├── loader.py          读取文件和元数据
